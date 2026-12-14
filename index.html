@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lady Vols #37 Tracker</title>
+<meta name="claude:search" content="A family fan tracker for a Tennessee Lady Vols softball player, number 37. It shows her season stats, game-by-game log, the full schedule with countdown to the next game, where to watch or stream each game, news and interviews, and social media links. Orange and white college-sports look, like a team app or player page.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--or:#ff8200;--bg:light-dark(#fff,#16181b);--ink:light-dark(#1b1d20,#f1f1f1);--mut:light-dark(#5b6068,#a5abb3);--line:light-dark(#e6e2dc,#2c3035);--card:light-dark(#faf7f3,#1f2226);--sm:#4b4b4b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Barlow Condensed",Impact,sans-serif;line-height:1.05;margin:0}
+h2{font-size:36px;font-weight:800;margin-bottom:14px}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+section{padding:40px 0;border-top:1px solid var(--line)}
+.scroll{overflow-x:auto}html{scroll-padding-top:64px}
+.mut{color:var(--mut);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.hero{background:var(--or);color:#fff;position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;padding-top:28px;padding-bottom:32px;align-items:center}
+.num{font-family:"Barlow Condensed";font-weight:800;font-size:clamp(150px,30vw,300px);line-height:.8;letter-spacing:-4px;color:#fff;text-shadow:6px 6px 0 rgba(0,0,0,.14)}
+.hero h1{font-size:clamp(38px,7vw,56px);font-weight:800;margin-top:10px}
+.hero p{margin:6px 0 0;font-weight:600}
+.next{background:#fff;color:#1b1d20;border-radius:14px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.next .lab{font-size:14px;color:#6b6f75;font-weight:600}
+.next h3{font-size:34px;font-weight:800;margin:4px 0}
+.cd{display:flex;gap:10px;margin:14px 0;flex-wrap:wrap}
+.cd div{background:#1b1d20;color:#fff;border-radius:10px;padding:8px 10px;text-align:center;min-width:64px}
+.cd b{display:block;font:800 30px "Barlow Condensed"}
+.cd span{font-size:13px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:var(--or);color:#fff;font-weight:600;text-decoration:none}
+.btn.dk{background:#1b1d20}
+.btn.ln{background:transparent;color:inherit;border:2px solid currentColor}
+@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.num{font-size:150px}}
+</style>
+<header class="hero"><div class="wrap">
+<div><div class="num">37</div><h1>Lady Vols #37</h1><p>Freshman · Catcher / Infielder · Tennessee Softball</p><p style="opacity:.9;font-weight:400">5'10" · Bats right, throws right</p></div>
+<div class="next" id="next"><div class="lab">Next game</div><h3 id="nOpp">Loading…</h3><div id="nMeta" class="mut"></div><div class="cd" id="cd"></div><div class="btns" id="nBtns"></div></div>
+</div></header>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;padding:14px 12px;text-decoration:none;font-weight:600;color:var(--mut)}
+nav a:hover,nav a:focus-visible{color:var(--or)}
+</style>
+<nav><div class="wrap"><a href="#stats">Stats</a><a href="#schedule">Schedule</a><a href="#watch">Watch</a><a href="#news">News</a><a href="#social">Social</a><a href="#career">Career</a></div></nav>
+
+<style>
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.tile{background:var(--card);border-radius:12px;padding:14px}
+.tile b{display:block;font:800 40px "Barlow Condensed";color:var(--or)}
+.tile span{font-size:14px;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:13px;color:var(--mut);font-weight:600}
+.empty{background:var(--card);border-radius:12px;padding:18px;border-left:6px solid var(--or)}
+h3.sub{font-size:24px;font-weight:800;margin:26px 0 10px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<section id="stats"><div class="wrap">
+<h2>2027 season stats</h2>
+<p class="mut" id="upd"></p>
+<div id="statBody"></div>
+<h3 class="sub">Game log</h3>
+<div id="log"></div>
+</div></section>
+
+<style>
+.filt{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.filt button{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:none;color:inherit;font:600 15px Barlow;cursor:pointer}
+.filt button[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#fff}
+.games{display:grid;gap:8px}
+.g{display:grid;grid-template-columns:88px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border-radius:12px;padding:12px 14px}
+.g .dt{font:800 20px/1 "Barlow Condensed"}
+.g .dt small{display:block;font:600 13px Barlow;color:var(--mut);margin-top:3px}
+.g .op{font-weight:600}
+.g .op small{display:block;font-weight:400;color:var(--mut);font-size:14px}
+.tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--sm);color:#fff;margin-left:6px;vertical-align:2px}
+.tag.sec{background:var(--or)}
+.res{text-align:right;font-weight:600}
+.res.W{color:#1f8a4c}.res.L{color:#c63b2c}
+.g.past{opacity:.85}.g.nx{outline:3px solid var(--or)}
+.g .ln{grid-column:2/4;font-size:14px;color:var(--mut)}
+@media(max-width:520px){.g{grid-template-columns:70px minmax(0,1fr)}.res{grid-column:2;text-align:left}.g .ln{grid-column:1/3}}
+</style>
+<section id="schedule"><div class="wrap">
+<h2>2027 schedule</h2>
+<div class="filt" id="filt"><button data-f="all" aria-pressed="true">All</button><button data-f="up" aria-pressed="false">Upcoming</button><button data-f="H" aria-pressed="false">Home</button><button data-f="away" aria-pressed="false">Away / neutral</button><button data-f="sec" aria-pressed="false">SEC</button><button data-f="done" aria-pressed="false">Results</button></div>
+<div class="games" id="games"></div>
+<p class="mut">All times Eastern. Dates and times are subject to change. Official schedule: <a href="https://utsports.com/sports/softball/schedule">utsports.com/sports/softball/schedule</a></p>
+</div></section>
+
+<style>
+.wgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.w{background:var(--card);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.w h3{font-size:24px;font-weight:800}
+.w p{margin:0;font-size:15px;color:var(--mut)}
+.w .btns{margin-top:auto;padding-top:8px}
+.pill{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;align-self:flex-start}
+.free{background:#1f8a4c;color:#fff}.paid{background:var(--sm);color:#fff}
+</style>
+<section id="watch"><div class="wrap">
+<h2>Where to watch &amp; follow live</h2>
+<p class="mut">Each game's network appears on the schedule once it's announced, usually in January or February. Most regular-season SEC games stream on SEC Network+.</p>
+<div class="wgrid" id="watchGrid"></div>
+</div></section>
+
+<style>
+.nlist{display:grid;gap:10px}
+.n{display:block;background:var(--card);border-radius:12px;padding:14px 16px;text-decoration:none;border-left:6px solid var(--sm)}
+.n.official{border-left-color:var(--or)}
+.n b{display:block;font-size:17px}
+.n span{font-size:14px;color:var(--mut)}
+.n p{margin:4px 0 0;font-size:15px}
+</style>
+<section id="news"><div class="wrap">
+<h2>News, interviews &amp; video</h2>
+<div class="filt" id="nfilt"><button data-k="all" aria-pressed="true">All</button><button data-k="official" aria-pressed="false">UT official</button><button data-k="press" aria-pressed="false">Media</button><button data-k="video" aria-pressed="false">Interviews &amp; video</button></div>
+<div class="nlist" id="newsList"></div>
+</div></section>
+
+<section id="social"><div class="wrap">
+<h2>Social &amp; mentions</h2>
+<div class="wgrid" id="socGrid"></div>
+
+</div></section>
+
+<section id="career"><div class="wrap">
+<h2>Before Tennessee</h2>
+<div class="tiles">
+<div class="tile"><b>No. 17</b><span>National recruit, class of 2026 (On3)</span></div>
+<div class="tile"><b>No. 1</b><span>Player in Tennessee, class of 2026</span></div>
+<div class="tile"><b>.663</b><span>Junior-year batting average</span></div>
+<div class="tile"><b>25</b><span>Junior-year home runs</span></div>
+<div class="tile"><b>62</b><span>Career HS home runs through junior year</span></div>
+<div class="tile"><b>2.387</b><span>Junior-year OPS</span></div>
+</div>
+<h3 class="sub">Honors</h3>
+<ul>
+<li>Gatorade Tennessee Softball Player of the Year (2024-25)</li>
+<li>Three-time District Player of the Year</li>
+<li>Led Green Hill to the Class 4A state championship game as a junior</li>
+<li>Signed with Tennessee, Nov. 2025, in a top-6 national recruiting class</li>
+</ul>
+<p class="mut" id="notes"></p>
+<div class="btns"><a class="btn" href="https://utsports.com/sports/softball/roster">UT roster</a></div>
+</div></section>
+
+<footer style="background:var(--or);color:#fff;padding:22px 0"><div class="wrap">Go Vols · Go #37 · Unofficial family tracker</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const url=u=>/^https:\/\//.test(u||'')?esc(u):'';
+const P=d=>{const[y,m,x]=d.split('-').map(Number);return new Date(y,m-1,x)};
+const today=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
+const MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],DW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const fd=d=>{const x=P(d);return MO[x.getMonth()]+' '+x.getDate()};
+const SCHED='https://utsports.com/sports/softball/schedule';
+const WATCH=[
+['Official schedule & live stats','free','Each game on UT\'s schedule has Watch, Listen, Live Stats and Box Score links. Live Stats is the pitch-by-pitch feed.',[['UT schedule',SCHED],['Softball home','https://utsports.com/sports/softball']]],
+['ESPN app (SEC Network+, ESPN+)','paid','Most SEC softball streams here. Sign in with a TV provider that carries SEC Network, or buy an ESPN Unlimited subscription.',[['ESPN Watch','https://www.espn.com/watch/'],['ESPN Unlimited','https://plus.espn.com/']]],
+['SEC Network / ESPN on TV','paid','Bigger games air on SEC Network, ESPN, ESPN2 or ESPNU. These live TV services carry them.',[['YouTube TV','https://tv.youtube.com/'],['Hulu + Live TV','https://www.hulu.com/live-tv'],['Sling','https://www.sling.com/'],['Fubo','https://www.fubo.tv/'],['DIRECTV','https://www.directv.com/']]],
+['MLB Network','paid','Select NFCA Leadoff Classic games (Feb 11–14) are broadcast on MLB Network.',[['MLB Network','https://www.mlb.com/network']]],
+['Radio & UT Athletics app','free','Lady Vols softball radio streams free on UTSports.com and the UT Athletics app.',[['UTSports.com','https://utsports.com/']]],
+['Tickets','paid','Home games at Sherri Parker Lee Stadium in Knoxville.',[['Softball home & tickets','https://utsports.com/sports/softball']]],
+['Scores & rankings','free','Team scores, national rankings and stat leaders.',[['NCAA softball','https://www.ncaa.com/sports/softball/d1'],['D1Softball','https://d1softball.com/']]]];
+const SOC=[
+['Tennessee Softball','@Vol_Softball on X & Instagram',[['X','https://x.com/Vol_Softball'],['Instagram','https://www.instagram.com/vol_softball/'],['Facebook','https://www.facebook.com/TennesseeSoftball']]],
+['Lady Vols video','Highlights and postgame interviews',[['UT softball videos','https://utsports.com/sports/softball']]]];
+const card=([h,k,p,l])=>`<div class="w"><span class="pill ${k}">${k=='free'?'Free':'Subscription'}</span><h3>${esc(h)}</h3><p>${esc(p)}</p><div class="btns">${l.map(([t,u])=>`<a class="btn ln" href="${url(u)}">${esc(t)}</a>`).join('')}</div></div>`;
+$('#watchGrid').innerHTML=WATCH.map(card).join('');
+$('#socGrid').innerHTML=SOC.map(([h,p,l])=>`<div class="w"><h3>${esc(h)}</h3><p>${esc(p)}</p><div class="btns">${l.map(([t,u])=>`<a class="btn" href="${url(u)}">${esc(t)}</a>`).join('')}</div></div>`).join('');
+
+let D=null,gf='all',nk='all';
+const haTxt={H:'vs',A:'at',N:'vs'};
+function nextGame(){const t=today();return D.games.find(g=>!g.res&&P(g.end||g.d)>=t)}
+function renderNext(){
+ const g=nextGame();
+ if(!g){$('#nOpp').textContent='Season complete';$('#nMeta').textContent='';$('#cd').innerHTML='';return}
+ $('#nOpp').textContent=(haTxt[g.ha]||'vs')+' '+g.opp;
+ const x=P(g.d);
+ $('#nMeta').textContent=DW[x.getDay()]+', '+fd(g.d)+(g.end?' – '+fd(g.end):'')+' · '+g.t+' · '+g.loc+(g.ev?' · '+g.ev:'')+(g.tv?' · TV: '+g.tv:'');
+ const m=String(g.t).match(/(\d+)(?::(\d+))?\s*(AM|PM)/i);
+ let target=new Date(x);
+ if(m){let h=+m[1]%12+(/pm/i.test(m[3])?12:0);const et=new Date(Date.UTC(x.getFullYear(),x.getMonth(),x.getDate(),h+5,+(m[2]||0)));target=et}
+ const tick=()=>{let s=Math.max(0,(target-new Date())/1000);const u=[['days',86400],['hrs',3600],['min',60]].map(([l,v])=>{const n=Math.floor(s/v);s-=n*v;return `<div><b>${n}</b><span>${l}</span></div>`});$('#cd').innerHTML=u.join('')};
+ tick();clearInterval(window._t);window._t=setInterval(tick,30000);
+ $('#nBtns').innerHTML=`<a class="btn" href="${SCHED}">Watch &amp; live stats</a><a class="btn dk" href="#schedule">Full schedule</a>`;
+}
+function renderGames(){
+ const t=today(),nx=nextGame();
+ const L=D.games.filter(g=>gf=='all'||(gf=='up'&&!g.res&&P(g.end||g.d)>=t)||(gf=='H'&&g.ha=='H')||(gf=='away'&&g.ha!='H')||(gf=='sec'&&g.sec)||(gf=='done'&&g.res));
+ $('#games').innerHTML=L.length?L.map(g=>{const x=P(g.d);const r=g.res?`<div class="res ${esc(g.res)}">${esc(g.res)} ${esc(g.score)}${g.box?`<br><a href="${url(g.box)}">Box score</a>`:''}</div>`:`<div class="res mut">${esc(g.t)}${g.tv?'<br>'+esc(g.tv):''}</div>`;
+ return `<div class="g${g.res?' past':''}${g===nx?' nx':''}"><div class="dt">${fd(g.d)}${g.end?'–'+P(g.end).getDate():''}<small>${DW[x.getDay()]}</small></div><div class="op">${haTxt[g.ha]||'vs'} ${esc(g.opp)}${g.sec?'<span class="tag sec">SEC</span>':''}${g.ha=='H'?'<span class="tag">Home</span>':''}<small>${esc(g.loc)}${g.ev?' · '+esc(g.ev):''}</small></div>${r}${g.line?`<div class="ln">#37: ${esc(g.line)}</div>`:''}</div>`}).join(''):'<p class="mut">No games here yet.</p>';
+}
+function renderStats(){
+ $('#upd').textContent='Last checked '+fd(D.updated)+', '+P(D.updated).getFullYear()+' · Team record '+(D.team.record||'0-0')+' ('+(D.team.sec||'0-0')+' SEC)'+(D.team.rank?' · Ranked '+D.team.rank:'');
+ const b=D.batting;
+ if(!b){$('#statBody').innerHTML=`<div class="empty"><b>Official stats start Feb 11 vs Northwestern.</b><br>${esc(D.notes[0]||'')}</div>`}
+ else{
+  const top=[['AVG',b.AVG],['HR',b.HR],['RBI',b.RBI],['OPS',b.OPS],['H',b.H],['R',b.R]];
+  const keys=['G','GS','AB','R','H','2B','3B','HR','RBI','BB','HBP','K','SB','AVG','OBP','SLG','OPS'];
+  const tb=(o,k)=>`<div class="scroll"><table><thead><tr>${k.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody><tr>${k.map(x=>`<td>${esc(o[x]??'–')}</td>`).join('')}</tr></tbody></table></div>`;
+  let h=`<div class="tiles">${top.map(([l,v])=>`<div class="tile"><b>${esc(v??'–')}</b><span>${l}</span></div>`).join('')}</div><h3 class="sub">Batting</h3>`+tb(b,keys);
+  if(D.fielding)h+=`<h3 class="sub">Fielding</h3>`+tb(D.fielding,Object.keys(D.fielding));
+  if(D.catching)h+=`<h3 class="sub">Catching</h3>`+tb(D.catching,Object.keys(D.catching));
+  if(D.honors&&D.honors.length)h+=`<h3 class="sub">2027 honors</h3><ul>${D.honors.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+  $('#statBody').innerHTML=h;
+ }
+ const P2=D.games.filter(g=>g.res);
+ $('#log').innerHTML=P2.length?`<table class="stack"><thead><tr><th>Date</th><th>Opponent</th><th>Result</th><th>#37</th></tr></thead><tbody>${P2.slice().reverse().map(g=>`<tr><td>${fd(g.d)}</td><td>${haTxt[g.ha]||'vs'} ${esc(g.opp)}</td><td>${esc(g.res)} ${esc(g.score)}</td><td>${esc(g.line||'Did not play')}</td></tr>`).join('')}</tbody></table>`:'<p class="mut">Games will appear here after each one is played.</p>';
+}
+function renderNews(){
+ const L=D.news.filter(n=>nk=='all'||n.kind==nk).sort((a,b)=>b.date.localeCompare(a.date));
+ $('#newsList').innerHTML=L.length?L.map(n=>`<a class="n ${esc(n.kind)}" href="${url(n.url)}"><b>${esc(n.title)}</b><span>${esc(n.src)} · ${fd(n.date)}, ${n.date.slice(0,4)}</span>${n.note?`<p>${esc(n.note)}</p>`:''}</a>`).join(''):'<p class="mut">Nothing here yet.</p>';
+}
+const pick=(box,attr,fn)=>box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;box.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));fn(b.dataset[attr])});
+pick($('#filt'),'f',v=>{gf=v;renderGames()});
+pick($('#nfilt'),'k',v=>{nk=v;renderNews()});
+fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{D=d;$('#notes').textContent=(d.notes||[]).join(' ');renderNext();renderStats();renderGames();renderNews()}).catch(()=>{$('#nOpp').textContent='Couldn\'t load data';});
+}
+</script>
+</body></html>
