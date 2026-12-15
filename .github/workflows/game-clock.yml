@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "*/30 * * 2-6 *"
   workflow_dispatch:
+    inputs:
+      wake:
+        description: "Wake Claude now (full update)"
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency: game-clock
@@ -12,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: python3 .github/game_clock.py
+      - run: python3 .github/game_clock.py ${{ inputs.wake && '--wake' || '' }}
       - name: Push the wake-up (this push is what wakes Claude)
         run: |
           git add .github/wake.log
