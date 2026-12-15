@@ -59,6 +59,8 @@ def main():
     except FileNotFoundError:
         log = []
     new = wakes(games, log, now)
+    if "--wake" in sys.argv:  # "Run workflow" with the wake box ticked: update now
+        new.append(f"{now:%Y-%m-%dT%H:%M} manual {now:%Y-%m-%d}")
     if new:
         with open(LOG, "a", encoding="utf-8") as f:
             f.write("\n".join(new) + "\n")
