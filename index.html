@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Lady Vols #37 Tracker</title>
+<title>Avary Stockwell #37 Tracker</title>
 <meta name="claude:search" content="A family fan tracker for a Tennessee Lady Vols softball player, number 37. It shows her season stats, game-by-game log, the full schedule with countdown to the next game, where to watch or stream each game, news and interviews, and social media links. Orange and white college-sports look, like a team app or player page.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -24,6 +24,10 @@ section{padding:40px 0;border-top:1px solid var(--line)}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;padding-top:28px;padding-bottom:32px;align-items:center}
 .num{font-family:"Barlow Condensed";font-weight:800;font-size:clamp(150px,30vw,300px);line-height:.8;letter-spacing:-4px;color:#fff;text-shadow:6px 6px 0 rgba(0,0,0,.14)}
 .hero h1{font-size:clamp(38px,7vw,56px);font-weight:800;margin-top:10px}
+.id{display:flex;align-items:center;gap:clamp(14px,3vw,28px)}
+.pic{margin:0;text-align:center}
+.pic img{display:block;width:clamp(110px,16vw,190px);height:auto;aspect-ratio:1;object-fit:cover;border-radius:50%;border:5px solid #fff;background:#fff;box-shadow:6px 6px 0 rgba(0,0,0,.14)}
+.pic figcaption{font-size:11px;font-weight:600;opacity:.85;margin-top:6px}
 .hero p{margin:6px 0 0;font-weight:600}
 .next{background:#fff;color:#1b1d20;border-radius:14px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
 .next .lab{font-size:14px;color:#6b6f75;font-weight:600}
@@ -39,7 +43,7 @@ section{padding:40px 0;border-top:1px solid var(--line)}
 @media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.num{font-size:150px}}
 </style>
 <header class="hero"><div class="wrap">
-<div><div class="num">37</div><h1>Lady Vols #37</h1><p>Freshman · Catcher / Infielder · Tennessee Softball</p><p style="opacity:.9;font-weight:400">5'10" · Bats right, throws right</p></div>
+<div><div class="id"><div class="num">37</div><figure class="pic"><img src="img/37.jpg" alt="Avary Stockwell in her Tennessee uniform" width="190" height="190"><figcaption>Photo: Tennessee Athletics</figcaption></figure></div><h1>Avary Stockwell</h1><p>Freshman · Catcher / Infielder · Tennessee Lady Vols</p><p style="opacity:.9;font-weight:400">Mount Juliet, Tenn. · Green Hill High School · 5'10" · R/R</p></div>
 <div class="next" id="next"><div class="lab">Next game</div><h3 id="nOpp">Loading…</h3><div id="nMeta" class="mut"></div><div class="cd" id="cd"></div><div class="btns" id="nBtns"></div></div>
 </div></header>
 
@@ -128,7 +132,7 @@ h3.sub{font-size:24px;font-weight:800;margin:26px 0 10px}
 <section id="social"><div class="wrap">
 <h2>Social &amp; mentions</h2>
 <div class="wgrid" id="socGrid"></div>
-
+<p class="mut">The "search" cards open live results for every public post that mentions her name.</p>
 </div></section>
 
 <section id="career"><div class="wrap">
@@ -146,13 +150,14 @@ h3.sub{font-size:24px;font-weight:800;margin:26px 0 10px}
 <li>Gatorade Tennessee Softball Player of the Year (2024-25)</li>
 <li>Three-time District Player of the Year</li>
 <li>Led Green Hill to the Class 4A state championship game as a junior</li>
+<li>Mojo Ramsey/Fisher travel ball</li>
 <li>Signed with Tennessee, Nov. 2025, in a top-6 national recruiting class</li>
 </ul>
 <p class="mut" id="notes"></p>
-<div class="btns"><a class="btn" href="https://utsports.com/sports/softball/roster">UT roster</a></div>
+<div class="btns"><a class="btn" href="https://utsports.com/sports/softball/roster/avary-stockwell/23395">Official UT bio</a><a class="btn ln" href="https://playeroftheyear.gatorade.com/winner/Avary-Stockwell/41012">Gatorade POY page</a></div>
 </div></section>
 
-<footer style="background:var(--or);color:#fff;padding:22px 0"><div class="wrap">Go Vols · Go #37 · Unofficial family tracker</div></footer>
+<footer style="background:var(--or);color:#fff;padding:22px 0"><div class="wrap">Go Vols · Go Avary #37 · Unofficial family tracker</div></footer>
 
 <script>
 {
@@ -173,8 +178,12 @@ const WATCH=[
 ['Tickets','paid','Home games at Sherri Parker Lee Stadium in Knoxville.',[['Softball home & tickets','https://utsports.com/sports/softball']]],
 ['Scores & rankings','free','Team scores, national rankings and stat leaders.',[['NCAA softball','https://www.ncaa.com/sports/softball/d1'],['D1Softball','https://d1softball.com/']]]];
 const SOC=[
+['Avary on X','@AvaryStockwell',[['Open X','https://x.com/AvaryStockwell']]],
+['Avary on Instagram','@avarystockwell',[['Open Instagram','https://www.instagram.com/avarystockwell/']]],
 ['Tennessee Softball','@Vol_Softball on X & Instagram',[['X','https://x.com/Vol_Softball'],['Instagram','https://www.instagram.com/vol_softball/'],['Facebook','https://www.facebook.com/TennesseeSoftball']]],
-['Lady Vols video','Highlights and postgame interviews',[['UT softball videos','https://utsports.com/sports/softball']]]];
+['Search X for her name','Latest posts mentioning her',[['Search X','https://x.com/search?q=%22Avary%20Stockwell%22&f=live']]],
+['Search news','Google News results',[['Google News','https://news.google.com/search?q=%22Avary%20Stockwell%22']]],
+['Search video','YouTube and TikTok',[['YouTube','https://www.youtube.com/results?search_query=%22Avary+Stockwell%22'],['TikTok','https://www.tiktok.com/search?q=avary%20stockwell']]]];
 const card=([h,k,p,l])=>`<div class="w"><span class="pill ${k}">${k=='free'?'Free':'Subscription'}</span><h3>${esc(h)}</h3><p>${esc(p)}</p><div class="btns">${l.map(([t,u])=>`<a class="btn ln" href="${url(u)}">${esc(t)}</a>`).join('')}</div></div>`;
 $('#watchGrid').innerHTML=WATCH.map(card).join('');
 $('#socGrid').innerHTML=SOC.map(([h,p,l])=>`<div class="w"><h3>${esc(h)}</h3><p>${esc(p)}</p><div class="btns">${l.map(([t,u])=>`<a class="btn" href="${url(u)}">${esc(t)}</a>`).join('')}</div></div>`).join('');
@@ -199,7 +208,7 @@ function renderGames(){
  const t=today(),nx=nextGame();
  const L=D.games.filter(g=>gf=='all'||(gf=='up'&&!g.res&&P(g.end||g.d)>=t)||(gf=='H'&&g.ha=='H')||(gf=='away'&&g.ha!='H')||(gf=='sec'&&g.sec)||(gf=='done'&&g.res));
  $('#games').innerHTML=L.length?L.map(g=>{const x=P(g.d);const r=g.res?`<div class="res ${esc(g.res)}">${esc(g.res)} ${esc(g.score)}${g.box?`<br><a href="${url(g.box)}">Box score</a>`:''}</div>`:`<div class="res mut">${esc(g.t)}${g.tv?'<br>'+esc(g.tv):''}</div>`;
- return `<div class="g${g.res?' past':''}${g===nx?' nx':''}"><div class="dt">${fd(g.d)}${g.end?'–'+P(g.end).getDate():''}<small>${DW[x.getDay()]}</small></div><div class="op">${haTxt[g.ha]||'vs'} ${esc(g.opp)}${g.sec?'<span class="tag sec">SEC</span>':''}${g.ha=='H'?'<span class="tag">Home</span>':''}<small>${esc(g.loc)}${g.ev?' · '+esc(g.ev):''}</small></div>${r}${g.line?`<div class="ln">#37: ${esc(g.line)}</div>`:''}</div>`}).join(''):'<p class="mut">No games here yet.</p>';
+ return `<div class="g${g.res?' past':''}${g===nx?' nx':''}"><div class="dt">${fd(g.d)}${g.end?'–'+P(g.end).getDate():''}<small>${DW[x.getDay()]}</small></div><div class="op">${haTxt[g.ha]||'vs'} ${esc(g.opp)}${g.sec?'<span class="tag sec">SEC</span>':''}${g.ha=='H'?'<span class="tag">Home</span>':''}<small>${esc(g.loc)}${g.ev?' · '+esc(g.ev):''}</small></div>${r}${g.line?`<div class="ln">Avary: ${esc(g.line)}</div>`:''}</div>`}).join(''):'<p class="mut">No games here yet.</p>';
 }
 function renderStats(){
  $('#upd').textContent='Last checked '+fd(D.updated)+', '+P(D.updated).getFullYear()+' · Team record '+(D.team.record||'0-0')+' ('+(D.team.sec||'0-0')+' SEC)'+(D.team.rank?' · Ranked '+D.team.rank:'');
@@ -216,7 +225,7 @@ function renderStats(){
   $('#statBody').innerHTML=h;
  }
  const P2=D.games.filter(g=>g.res);
- $('#log').innerHTML=P2.length?`<table class="stack"><thead><tr><th>Date</th><th>Opponent</th><th>Result</th><th>#37</th></tr></thead><tbody>${P2.slice().reverse().map(g=>`<tr><td>${fd(g.d)}</td><td>${haTxt[g.ha]||'vs'} ${esc(g.opp)}</td><td>${esc(g.res)} ${esc(g.score)}</td><td>${esc(g.line||'Did not play')}</td></tr>`).join('')}</tbody></table>`:'<p class="mut">Games will appear here after each one is played.</p>';
+ $('#log').innerHTML=P2.length?`<table class="stack"><thead><tr><th>Date</th><th>Opponent</th><th>Result</th><th>Avary</th></tr></thead><tbody>${P2.slice().reverse().map(g=>`<tr><td>${fd(g.d)}</td><td>${haTxt[g.ha]||'vs'} ${esc(g.opp)}</td><td>${esc(g.res)} ${esc(g.score)}</td><td>${esc(g.line||'Did not play')}</td></tr>`).join('')}</tbody></table>`:'<p class="mut">Games will appear here after each one is played.</p>';
 }
 function renderNews(){
  const L=D.news.filter(n=>nk=='all'||n.kind==nk).sort((a,b)=>b.date.localeCompare(a.date));
