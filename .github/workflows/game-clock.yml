@@ -1,0 +1,23 @@
+# Game-day clock: every 30 min, Feb-Jun. It wakes Claude 2 h after first pitch (see .github/game_clock.py).
+name: game-day clock
+on:
+  schedule:
+    - cron: "*/30 * * 2-6 *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: game-clock
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 .github/game_clock.py
+      - name: Push the wake-up (this push is what wakes Claude)
+        run: |
+          git add .github/wake.log
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Wake Claude: $(tail -n 1 .github/wake.log)"
+          git pull --rebase && git push
