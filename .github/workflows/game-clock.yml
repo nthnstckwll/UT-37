@@ -1,8 +1,6 @@
-# Game-day clock: every 30 min, Feb-Jun. It wakes Claude 2 h after first pitch (see .github/game_clock.py).
+# Game-day clock. No schedule since 2026-12-18 (N8: updates on pull, no timers); only the manual "Wake Claude now" button is left.
 name: game-day clock
 on:
-  schedule:
-    - cron: "*/30 * * 2-6 *"
   workflow_dispatch:
     inputs:
       wake:

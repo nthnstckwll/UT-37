@@ -53,9 +53,12 @@ section{padding:40px 0;border-top:1px solid var(--line)}
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 nav .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
 nav a{flex:none;padding:14px 12px;text-decoration:none;font-weight:600;color:var(--mut)}
+nav button{flex:none;min-height:44px;margin:4px 6px 4px 0;padding:0 14px;border:0;border-radius:999px;background:var(--or);color:#fff;font:600 15px Barlow;cursor:pointer}
+#ptr{position:fixed;top:0;left:0;right:0;z-index:9;padding:10px;text-align:center;background:var(--or);color:#fff;font-weight:600}
 nav a:hover,nav a:focus-visible{color:var(--or)}
 </style>
-<nav><div class="wrap"><a href="#stats">Stats</a><a href="#schedule">Schedule</a><a href="#watch">Watch</a><a href="#news">News</a><a href="#social">Social</a><a href="#career">Career</a></div></nav>
+<div id="ptr" hidden>Release to refresh</div>
+<nav><div class="wrap"><button id="rf" type="button">↻ Refresh</button><a href="#stats">Stats</a><a href="#schedule">Schedule</a><a href="#watch">Watch</a><a href="#news">News</a><a href="#social">Social</a><a href="#career">Career</a></div></nav>
 
 <style>
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
@@ -213,7 +216,7 @@ function renderGames(){
  return `<div class="g${g.res?' past':''}${g===nx?' nx':''}"><div class="dt">${fd(g.d)}${g.end?'–'+P(g.end).getDate():''}<small>${DW[x.getDay()]}</small></div><div class="op">${haTxt[g.ha]||'vs'} ${esc(g.opp)}${g.sec?'<span class="tag sec">SEC</span>':''}${g.ha=='H'?'<span class="tag">Home</span>':''}<small>${esc(g.loc)}${g.ev?' · '+esc(g.ev):''}</small></div>${r}${g.line?`<div class="ln">Avary: ${esc(g.line)}</div>`:''}</div>`}).join(''):'<p class="mut">No games here yet.</p>';
 }
 function renderStats(){
- $('#upd').textContent='Last checked '+fd(D.updated)+', '+P(D.updated).getFullYear()+' · Team record '+(D.team.record||'0-0')+' ('+(D.team.sec||'0-0')+' SEC)'+(D.team.rank?' · Ranked '+D.team.rank:'');
+ $('#upd').textContent='Last checked '+fd(D.updated)+', '+P(D.updated).getFullYear()+(D.espnAt?' · Scores from ESPN as of '+D.espnAt:'')+' · Team record '+(D.team.record||'0-0')+' ('+(D.team.sec||'0-0')+' SEC)'+(D.team.rank?' · Ranked '+D.team.rank:'');
  const b=D.batting;
  if(!b){$('#statBody').innerHTML=`<div class="empty"><b>Official stats start Feb 11 vs Northwestern.</b><br>${esc(D.notes[0]||'')}</div>`}
  else{
@@ -227,7 +230,7 @@ function renderStats(){
   $('#statBody').innerHTML=h;
  }
  const P2=D.games.filter(g=>g.res);
- $('#log').innerHTML=P2.length?`<table class="stack"><thead><tr><th>Date</th><th>Opponent</th><th>Result</th><th>Avary</th></tr></thead><tbody>${P2.slice().reverse().map(g=>`<tr><td>${fd(g.d)}</td><td>${haTxt[g.ha]||'vs'} ${esc(g.opp)}</td><td>${esc(g.res)} ${esc(g.score)}</td><td>${esc(g.line||'Did not play')}</td></tr>`).join('')}</tbody></table>`:'<p class="mut">Games will appear here after each one is played.</p>';
+ $('#log').innerHTML=P2.length?`<table class="stack"><thead><tr><th>Date</th><th>Opponent</th><th>Result</th><th>Avary</th></tr></thead><tbody>${P2.slice().reverse().map(g=>`<tr><td data-l="Date">${fd(g.d)}</td><td data-l="Opponent">${haTxt[g.ha]||'vs'} ${esc(g.opp)}</td><td data-l="Result">${esc(g.res)} ${esc(g.score)}</td><td data-l="Avary">${esc(g.line||'–')}</td></tr>`).join('')}</tbody></table>`:'<p class="mut">Games will appear here after each one is played.</p>';
 }
 function renderNews(){
  const L=D.news.filter(n=>nk=='all'||n.kind==nk).sort((a,b)=>b.date.localeCompare(a.date));
@@ -237,18 +240,17 @@ function renderNews(){
 // shortcut: the feed is unofficial and had no player stats for Feb 2026 neutral-site games; parse StatBroadcast if those matter.
 const espn=u=>fetch('https://site.api.espn.com/apis/site/v2/sports/baseball/college-softball/'+u).then(r=>r.ok?r.json():Promise.reject(r.status));
 const isUT=c=>c.team.id=='611';
+const her=s=>{const b=s.boxscore?.players?.find(isUT)?.statistics.find(x=>x.type=='batting'),a=b?.athletes.find(x=>/stockwell/i.test(x.athlete.displayName)),v=a&&Object.fromEntries(b.labels.map((l,i)=>[l,a.stats[i]]));
+ return{has:!!b?.athletes.length,a,v,line:v&&[v['H-AB'].replace('-','-for-'),...['HR','RBI','BB','R','K'].filter(k=>+v[k]).map(k=>(+v[k]>1?v[k]+' ':'')+k)].join(', ')}};
 async function liveGame(e){
  const on=e.status.type.state=='in',C=e.competitions[0].competitors,us=C.find(isUT),op=C.find(c=>!isUT(c));
  let line,abs='';
  try{
-  const s=await espn('summary?event='+e.id);
-  const b=s.boxscore?.players?.find(isUT)?.statistics.find(x=>x.type=='batting');
-  const a=b?.athletes.find(x=>/stockwell/i.test(x.athlete.displayName));
-  if(a){
-   const v=Object.fromEntries(b.labels.map((l,i)=>[l,a.stats[i]]));
-   line=[v['H-AB'].replace('-','-for-'),...['HR','RBI','BB','R','K'].filter(k=>+v[k]).map(k=>(+v[k]>1?v[k]+' ':'')+k)].join(', ')+' · AVG '+v.AVG;
-   abs=(s.plays||[]).filter(p=>p.type.text=='Play Result'&&p.participants?.some(x=>x.type=='batter'&&x.athlete.id==a.athlete.id)).map(p=>`<li>${esc(p.period.displayValue)}: ${esc(p.text)}</li>`).join('');
-  }else line=b?.athletes.length?(on?'not in the batting order so far':'did not bat'):'no player stats from ESPN for this game. Tap Live stats.';
+  const s=await espn('summary?event='+e.id),h=her(s);
+  if(h.a){
+   line=h.line+' · AVG '+h.v.AVG;
+   abs=(s.plays||[]).filter(p=>p.type.text=='Play Result'&&p.participants?.some(x=>x.type=='batter'&&x.athlete.id==h.a.athlete.id)).map(p=>`<li>${esc(p.period.displayValue)}: ${esc(p.text)}</li>`).join('');
+  }else line=h.has?(on?'not in the batting order so far':'did not bat'):'no player stats from ESPN for this game. Tap Live stats.';
  }catch{line='stats didn\'t load, trying again shortly'}
  return `<div class="lg"><div class="lab${on?' on':''}">${on?'LIVE · ':''}${esc(e.status.type.shortDetail)}</div><h3>Tennessee ${esc(us.score)}, ${esc(op.team.location)} ${esc(op.score)}</h3><p><b>Avary:</b> ${esc(line)}</p>${abs?`<ul>${abs}</ul>`:''}</div>`;
 }
@@ -270,10 +272,60 @@ async function live(){
  if(more)window._l=setTimeout(live,30000);
 }
 document.addEventListener('visibilitychange',live);live();
+
+// Every open or refresh pulls ESPN's schedule, results and her box-score lines over data.json (N8, 12/17: updates on pull, no timers).
+// shortcut: a game ESPN dates differently from data.json shows twice until the next full update; match by opponent if that happens.
+const etDay=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:'America/New_York'});
+const nextDay=d=>new Date(Date.parse(d)+864e5).toISOString().slice(0,10);
+const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+async function pull(){
+ const ev=[],ids=new Set(),add=e=>{if(!ids.has(e.id)&&e.competitions[0].competitors.some(isUT)){ids.add(e.id);ev.push(e)}};
+ ((await espn('teams/611/schedule?season='+D.season)).events||[]).forEach(add);
+ // That schedule leaves out super regionals and the WCWS, so read single days from the scoreboard where a result is still missing
+ const today=etDay(Date.now()),days=new Set(),has=d=>ev.some(e=>etDay(e.date)==d);
+ for(const g of D.games)if(!g.res)for(let d=g.d;d<=(g.end||g.d)&&d<=today;d=nextDay(d))if(!has(d))days.add(d);
+ const last=[...D.games.map(g=>g.end||g.d),...ev.map(e=>etDay(e.date))].sort().pop()||today;
+ const gap=[];for(let d=nextDay(last);d<=today&&gap.length<22;d=nextDay(d))gap.push(d);
+ if(gap.length<22)gap.forEach(d=>days.add(d));
+ (await Promise.all([...days].map(d=>espn('scoreboard?limit=300&dates='+d.replace(/-/g,'')).catch(()=>({}))))).forEach(j=>(j.events||[]).forEach(add));
+ const LC=JSON.parse(localStorage.ut37lines||'{}'),todo=[];
+ for(const e of ev.sort((a,b)=>a.date.localeCompare(b.date))){
+  const c=e.competitions[0],st=c.status.type,us=c.competitors.find(isUT),op=c.competitors.find(x=>!isUT(x)),d=etDay(e.date),nm=op?.team.location||op?.team.shortDisplayName||'TBA';
+  const same=x=>!x._e&&x.d==d&&!x.end;
+  let g=D.games.find(x=>same(x)&&(norm(x.opp)==norm(op?.team.abbreviation)||norm(x.opp).includes(norm(nm))||norm(nm).includes(norm(x.opp))));
+  if(!g&&D.games.filter(same).length==1&&ev.filter(x=>etDay(x.date)==d).length==1)g=D.games.find(same);
+  if(!g){const p=D.games.find(x=>x.end&&x.d<=d&&d<=x.end),a=c.venue?.address;if(p)p.drop=1;
+   g={d,end:null,t:'TBA',opp:nm,loc:p?p.loc:a?[a.city,a.state].filter(Boolean).join(', '):'',ha:c.neutralSite?'N':us.homeAway=='home'?'H':'A',ev:p?p.ev:c.notes?.[0]?.headline||(e.seasonType?.type>2?e.seasonType.name:''),sec:false,tv:'',res:'',score:'',line:'',box:'',stats:''};D.games.push(g)}
+  g._e=e.id;
+  if(!g.tv)g.tv=c.broadcast||(c.broadcasts||[]).map(b=>b.media?.shortName||(b.names||[]).join('/')).filter(Boolean).join(', ');
+  if(st.completed){
+   const a=+(us.score?.displayValue??us.score),b=+(op.score?.displayValue??op.score);
+   if(!g.res){g.res=a>b?'W':a<b?'L':'T';g.score=a+'-'+b}
+   if(!g.box)g.box='https://www.espn.com/college-softball/game/_/gameId/'+e.id;
+   if(!g.line)LC[e.id]?g.line=LC[e.id]:todo.push([g,e.id]);
+  }else if(/POSTPONED|CANCELED/.test(st.name))g.t=st.name.includes('POST')?'Postponed':'Canceled';
+  else if(e.timeValid??c.timeValid)g.t=new Date(e.date).toLocaleTimeString('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit'}).replace(':00','').replace(/\s/g,' ')+' ET';
+ }
+ await Promise.all(todo.map(([g,id])=>espn('summary?event='+id).then(s=>{const h=her(s);
+  g.line=h.a?h.line+(h.a.position?.abbreviation?' · '+(h.a.starter?'started at ':'')+h.a.position.abbreviation:''):h.has?'Did not bat':'';
+  if(g.line)LC[id]=g.line}).catch(()=>{})));
+ localStorage.ut37lines=JSON.stringify(LC);
+ D.games=D.games.filter(x=>!x.drop).sort((a,b)=>a.d.localeCompare(b.d));
+ const rec=f=>{const L=D.games.filter(x=>x.res&&f(x));return L.filter(x=>x.res=='W').length+'-'+L.filter(x=>x.res=='L').length};
+ D.team.record=rec(()=>1);D.team.sec=rec(x=>x.sec);
+ D.espnAt=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+}
+// Refresh: the button, and pull-down-to-refresh in the Home Screen app (browsers already have their own)
+$('#rf').onclick=()=>location.reload();
+let y0=null;const pulled=e=>e.changedTouches[0].clientY-y0>=80;
+addEventListener('touchstart',e=>{y0=(navigator.standalone||matchMedia('(display-mode: standalone)').matches)&&scrollY<=0?e.touches[0].clientY:null},{passive:true});
+addEventListener('touchmove',e=>{if(y0!=null)$('#ptr').hidden=!pulled(e)},{passive:true});
+addEventListener('touchend',e=>{if(y0!=null&&pulled(e))location.reload();y0=null;$('#ptr').hidden=true});
 const pick=(box,attr,fn)=>box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;box.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));fn(b.dataset[attr])});
 pick($('#filt'),'f',v=>{gf=v;renderGames()});
 pick($('#nfilt'),'k',v=>{nk=v;renderNews()});
-fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{D=d;$('#notes').textContent=(d.notes||[]).join(' ');renderNext();renderStats();renderGames();renderNews()}).catch(()=>{$('#nOpp').textContent='Couldn\'t load data';});
+const show=()=>{renderNext();renderStats();renderGames()};
+fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{D=d;$('#notes').textContent=(d.notes||[]).join(' ');show();renderNews();pull().then(show,()=>{})}).catch(()=>{$('#nOpp').textContent='Couldn\'t load data';});
 }
 </script>
 </body></html>
