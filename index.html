@@ -56,9 +56,24 @@ nav a{flex:none;padding:14px 12px;text-decoration:none;font-weight:600;color:var
 nav button{flex:none;min-height:44px;margin:4px 6px 4px 0;padding:0 14px;border:0;border-radius:999px;background:var(--or);color:#fff;font:600 15px Barlow;cursor:pointer}
 #ptr{position:fixed;top:0;left:0;right:0;z-index:9;padding:10px;text-align:center;background:var(--or);color:#fff;font-weight:600}
 nav a:hover,nav a:focus-visible{color:var(--or)}
+nav button:disabled{opacity:.6}
+#msg{margin:0;padding:8px 18px;text-align:center;font-weight:600;background:var(--card);border-top:1px solid var(--line)}
+#fam{width:min(400px,calc(100vw - 32px));border:0;border-radius:14px;padding:22px;background:var(--bg);color:var(--ink);box-shadow:0 10px 40px rgba(0,0,0,.4)}
+#fam::backdrop{background:rgba(0,0,0,.55)}
+#fam label{display:block;margin-top:12px;font-weight:600}
+#fam input{display:block;width:100%;min-height:48px;margin-top:4px;padding:0 12px;font:18px Barlow,sans-serif;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+#fErr{min-height:1.5em;margin:10px 0;font-weight:600;color:light-dark(#b3261e,#ff9a8f)}
+#fam button,#famBar button{font:inherit;cursor:pointer}
+#famBar button{min-height:44px;padding:0;border:0;background:none;color:inherit;text-decoration:underline}
+#fam [hidden],#famBar[hidden]{display:none}
 </style>
 <div id="ptr" hidden>Release to refresh</div>
-<nav><div class="wrap"><button id="rf" type="button">↻ Refresh</button><a href="#stats">Stats</a><a href="#schedule">Schedule</a><a href="#watch">Watch</a><a href="#news">News</a><a href="#social">Social</a><a href="#career">Career</a></div></nav>
+<nav><div class="wrap"><button id="rf" type="button">↻ Refresh</button><a href="#stats">Stats</a><a href="#schedule">Schedule</a><a href="#watch">Watch</a><a href="#news">News</a><a href="#social">Social</a><a href="#career">Career</a></div><p id="msg" role="status" hidden></p></nav>
+<dialog id="fam" aria-labelledby="fH"><form id="fForm"><h3 id="fH" style="font-size:28px">Family sign-in</h3><p id="fTxt"></p>
+<label id="fL">Your invite link<input id="fLink" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste the link Nathan sent you"></label>
+<label id="fP">6-digit PIN<input id="fPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label>
+<label id="fP2">Same PIN again<input id="fPin2" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label>
+<p id="fErr" role="alert"></p><div class="btns"><button class="btn" style="border:0">Continue</button><button class="btn ln" type="button" id="fX">Cancel</button></div></form></dialog>
 
 <style>
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
@@ -162,7 +177,7 @@ h3.sub{font-size:24px;font-weight:800;margin:26px 0 10px}
 <div class="btns"><a class="btn" href="https://utsports.com/sports/softball/roster/avary-stockwell/23395">Official UT bio</a><a class="btn ln" href="https://playeroftheyear.gatorade.com/winner/Avary-Stockwell/41012">Gatorade POY page</a></div>
 </div></section>
 
-<footer style="background:var(--or);color:#fff;padding:22px 0"><div class="wrap">Go Vols · Go Avary #37 · Unofficial family tracker</div></footer>
+<footer style="background:var(--or);color:#fff;padding:22px 0"><div class="wrap">Go Vols · Go Avary #37 · Unofficial family tracker<div id="famBar" hidden><span id="famWho"></span><button id="famBtn" type="button"></button></div></div></footer>
 
 <script>
 {
@@ -316,7 +331,55 @@ async function pull(){
  D.espnAt=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
 }
 // Refresh: the button, and pull-down-to-refresh in the Home Screen app (browsers already have their own)
-$('#rf').onclick=()=>location.reload();
+$('#rf').onclick=async()=>{
+ if(fam()){$('#rf').disabled=true;sessionStorage.ut37msg=await fullUpdate()}
+ location.reload();
+};
+// Family: approved devices also start the full update (UT stats, news, photo) with the same button.
+// Nothing here is a lock: the gate server checks every request, so editing this page gets nobody in.
+const GATE='https://ut37-family.goavary37.workers.dev'; // the gate's address; empty = family features hidden
+const KEY='ut37family',clock=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+const fam=()=>{const f=JSON.parse(localStorage[KEY]||'null');if(f&&today()>=P(f.until)){delete localStorage[KEY];return null}return GATE?f:null};
+const gate=async(path,body,token)=>{try{const r=await fetch(GATE+path,{method:'POST',headers:{'Content-Type':'application/json',...token&&{Authorization:'Bearer '+token}},body:JSON.stringify(body),signal:AbortSignal.timeout(10000)});return{code:r.status,...await r.json()}}catch{return{code:0}}};
+async function fullUpdate(){
+ const r=await gate('/refresh',{},fam().token);
+ if(r.code==401){delete localStorage[KEY];return 'Please sign in again: tap your invite link and enter your PIN.'}
+ if(r.code==403)return 'Scores refreshed. Full updates open '+fd(r.opens)+'.';
+ if(r.code!=200)return 'Scores refreshed. The full update didn\'t start; try again in a minute.';
+ return r.started?'Full update started. New stats and news show in about 3 minutes; tap Refresh then.':'Last full update started at '+clock(r.last)+'. The next one can start at '+clock(r.next)+'.';
+}
+let link='',making=false;
+const fErr=t=>$('#fErr').textContent=t||'';
+const LINKERR={0:'Couldn\'t connect. Try again.',404:'That link doesn\'t work anymore. Ask Nathan for a new one.',423:'Too many wrong PINs. Ask Nathan for a new link.',429:'Too many tries. Wait a minute.'};
+function step(m){ // no m: ask for the link; m: ask for the PIN
+ making=!!m&&!m.hasPin;$('#fL').hidden=!!m;$('#fP').hidden=!m;$('#fP2').hidden=!making;
+ $('#fTxt').textContent=!m?'For family Nathan has invited.':making?`Hi ${m.name}! Make a 6-digit PIN. You'll need it if this device forgets you.`:`Hi ${m.name}! Enter your PIN.`;
+ $('#fPin').value=$('#fPin2').value='';fErr();if(!$('#fam').open)$('#fam').showModal();$(m?'#fPin':'#fLink').focus();
+}
+async function useLink(t){
+ link=(t.trim().match(/(?:^|#join=)([\w-]{32})$/)||[])[1]||'';
+ const r=link?await gate('/who',{link}):{code:404};
+ if(r.code==200)return step(r);
+ if(!$('#fam').open)step();
+ fErr(LINKERR[r.code]||LINKERR[0]);
+}
+$('#fForm').onsubmit=async e=>{
+ e.preventDefault();fErr();
+ if(!$('#fL').hidden)return useLink($('#fLink').value);
+ const pin=$('#fPin').value;
+ if(!/^\d{6}$/.test(pin))return fErr('Enter 6 numbers.');
+ if(making&&pin!=$('#fPin2').value)return fErr('The PINs don\'t match.');
+ const r=await gate('/signin',{link,pin});
+ if(r.code==200){localStorage[KEY]=JSON.stringify({token:r.token,name:r.name,until:r.until});$('#fam').close();famBar();return say(`You're in, ${r.name}. Tap Refresh any time during the season.`)}
+ fErr(r.code==401?(r.left?`Wrong PIN. ${r.left} ${r.left==1?'try':'tries'} left.`:LINKERR[423]):r.code==400?'Pick a harder PIN, not 123456 or all one number.':LINKERR[r.code]||LINKERR[0]);
+};
+$('#fX').onclick=()=>$('#fam').close();
+const say=t=>{$('#msg').textContent=t;$('#msg').hidden=!t};
+function famBar(){const f=fam();$('#famBar').hidden=!GATE;$('#famWho').textContent=f?`Signed in as ${f.name} · `:'';$('#famBtn').textContent=f?'Sign out':'Family sign-in'}
+$('#famBtn').onclick=()=>{if(fam()){delete localStorage[KEY];famBar();say('Signed out on this device.')}else{$('#fLink').value='';step()}};
+const joinHash=()=>{if(GATE&&location.hash.startsWith('#join=')){const h=location.hash;history.replaceState(null,'',location.pathname);useLink(h)}};
+addEventListener('hashchange',joinHash);
+say(sessionStorage.ut37msg);delete sessionStorage.ut37msg;famBar();joinHash();
 let y0=null;const pulled=e=>e.changedTouches[0].clientY-y0>=80;
 addEventListener('touchstart',e=>{y0=(navigator.standalone||matchMedia('(display-mode: standalone)').matches)&&scrollY<=0?e.touches[0].clientY:null},{passive:true});
 addEventListener('touchmove',e=>{if(y0!=null)$('#ptr').hidden=!pulled(e)},{passive:true});
