@@ -1,0 +1,19 @@
+# Refresh: press "Run workflow" to update Avary's page now. No schedule (N8, 2026-12-18: run only when this button is pressed).
+# The push of .github/wake.log starts the UT-37 update on the editing PC, which pushes the new data to the site.
+name: Refresh
+on: workflow_dispatch
+permissions:
+  contents: write
+concurrency: refresh
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Push a wake-up line (this push starts the update)
+        run: |
+          echo "$(TZ=America/New_York date +%Y-%m-%dT%H:%M) refresh" >> .github/wake.log
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Refresh $(tail -n 1 .github/wake.log)"
+          git pull --rebase && git push
