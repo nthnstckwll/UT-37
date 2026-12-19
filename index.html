@@ -337,7 +337,7 @@ $('#rf').onclick=async()=>{
 };
 // Family: approved devices also start the full update (UT stats, news, photo) with the same button.
 // Nothing here is a lock: the gate server checks every request, so editing this page gets nobody in.
-const GATE='https://ut37-family.goavary37.workers.dev'; // the gate's address; empty = family features hidden
+const GATE='https://ut37-family.n8pedia.workers.dev'; // the gate's address; empty = family features hidden
 const KEY='ut37family',clock=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
 const fam=()=>{const f=JSON.parse(localStorage[KEY]||'null');if(f&&today()>=P(f.until)){delete localStorage[KEY];return null}return GATE?f:null};
 const gate=async(path,body,token)=>{try{const r=await fetch(GATE+path,{method:'POST',headers:{'Content-Type':'application/json',...token&&{Authorization:'Bearer '+token}},body:JSON.stringify(body),signal:AbortSignal.timeout(10000)});return{code:r.status,...await r.json()}}catch{return{code:0}}};
