@@ -43,7 +43,18 @@ section{padding:40px 0;border-top:1px solid var(--line)}
 .btn.dk{background:#1b1d20}
 .btn.ln{background:transparent;color:inherit;border:2px solid currentColor}
 @media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.num{font-size:150px}}
+#today{background:#1b1d20;color:#fff;padding:20px 0;border:0}
+#today h2{margin:0}
+#today p{margin:0}
+#today .tg{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #3a3e44}
+#today .tg small{display:block;color:#c3c8cf;font-size:15px}
+#today .tg b{font-size:18px}
+#today .btns{margin:14px 0 10px}
+#today .note{font-size:14px;color:#c3c8cf}
 </style>
+<section id="today" aria-labelledby="tdH" hidden><div class="wrap"><h2 id="tdH">Watch today</h2><div id="tdG"></div>
+<div class="btns"><a class="btn ln" href="https://utsports.com/watch/?type=Live">Free radio</a><a class="btn ln" href="https://www.statbroadcast.com/events/statmonitr.php?gid=tenn">Live stats</a></div>
+<p class="note">Games on TV channels need a TV provider login or a subscription.</p></div></section>
 <header class="hero"><div class="wrap">
 <div><div class="id"><div class="num">37</div><figure class="pic"><img src="img/37.jpg" alt="Avary Stockwell in her Tennessee uniform" width="190" height="190"><figcaption>Photo: Tennessee Athletics</figcaption></figure></div><h1>Avary Stockwell</h1><p>Freshman · Catcher / Infielder · Tennessee Lady Vols</p><p style="opacity:.9;font-weight:400">Mount Juliet, Tenn. · Green Hill High School · 5'10" · R/R</p></div>
 <div class="next" id="next"><div id="live"></div><div id="nx"><div class="lab">Next game</div><h3 id="nOpp">Loading…</h3><div id="nMeta" class="mut"></div><div class="cd" id="cd"></div></div><div class="btns" id="nBtns"></div></div>
@@ -210,6 +221,16 @@ $('#socGrid').innerHTML=SOC.map(([h,p,l])=>`<div class="w"><h3>${esc(h)}</h3><p>
 
 let D=null,gf='all',nk='all';
 const haTxt={H:'vs',A:'at',N:'vs'};
+// "Watch today": official links only, shown all day on game days. Checked by test-today.mjs.
+const chan=tv=>/mlb/i.test(tv)?['MLB Network','https://www.mlb.com/network']:/espn|sec|acc|abc/i.test(tv)?['ESPN','https://www.espn.com/watch/']:['',SCHED];
+const gamesOn=(G,day)=>G.filter(g=>g.d<=day&&day<=(g.end||g.d)&&!/postpone|cancel|ppd/i.test(g.t));
+function renderToday(){
+ const L=gamesOn(D.games,etDay(Date.now()-144e5)); // minus 4 h, like the live panel: a late game stays up past midnight Eastern
+ $('#today').hidden=!L.length;
+ $('#tdG').innerHTML=L.map(g=>{const[n,u]=chan(g.tv);
+  return `<div class="tg"><div><b>${g.end?esc(g.ev):(haTxt[g.ha]||'vs')+' '+esc(g.opp)}</b><small>${g.res?'Final: '+esc(g.res)+' '+esc(g.score):(g.t=='TBA'?'Time not announced':esc(g.t))+' · '+(g.tv?'On '+esc(g.tv):'Channel not announced')}</small></div>${g.res?'':`<a class="btn" href="${u}">${n?'Watch on '+n:'Find it on UT\'s schedule'}</a>`}</div>`}).join('');
+}
+document.addEventListener('visibilitychange',()=>D&&renderToday());
 function nextGame(){const t=today();return D.games.find(g=>!g.res&&P(g.end||g.d)>=t)}
 function renderNext(){
  const g=nextGame();
@@ -222,7 +243,7 @@ function renderNext(){
  if(m){let h=+m[1]%12+(/pm/i.test(m[3])?12:0);const et=new Date(Date.UTC(x.getFullYear(),x.getMonth(),x.getDate(),h+5,+(m[2]||0)));target=et}
  const tick=()=>{let s=Math.max(0,(target-new Date())/1000);const u=[['days',86400],['hrs',3600],['min',60]].map(([l,v])=>{const n=Math.floor(s/v);s-=n*v;return `<div><b>${n}</b><span>${l}</span></div>`});$('#cd').innerHTML=u.join('')};
  tick();clearInterval(window._t);window._t=setInterval(tick,30000);
- $('#nBtns').innerHTML=`<a class="btn" href="${SCHED}">Watch</a><a class="btn" href="${MON}">Live stats</a><a class="btn dk" href="#schedule">Full schedule</a>`;
+ $('#nBtns').innerHTML=`<a class="btn" href="${chan(g.tv)[1]}">Watch</a><a class="btn" href="${MON}">Live stats</a><a class="btn dk" href="#schedule">Full schedule</a>`;
 }
 function renderGames(){
  const t=today(),nx=nextGame();
@@ -387,7 +408,7 @@ addEventListener('touchend',e=>{if(y0!=null&&pulled(e))location.reload();y0=null
 const pick=(box,attr,fn)=>box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;box.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));fn(b.dataset[attr])});
 pick($('#filt'),'f',v=>{gf=v;renderGames()});
 pick($('#nfilt'),'k',v=>{nk=v;renderNews()});
-const show=()=>{renderNext();renderStats();renderGames()};
+const show=()=>{renderToday();renderNext();renderStats();renderGames()};
 fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{D=d;$('#notes').textContent=(d.notes||[]).join(' ');show();renderNews();pull().then(show,()=>{})}).catch(()=>{$('#nOpp').textContent='Couldn\'t load data';});
 }
 </script>
